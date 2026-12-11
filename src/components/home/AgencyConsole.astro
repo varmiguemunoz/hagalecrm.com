@@ -1,0 +1,128 @@
+---
+import Icon from '../Icon.astro';
+import type { Copy } from '../../i18n';
+
+type Props = { t: Copy };
+const c = Astro.props.t.console;
+const percent = (value: number, total: number) => Math.min(100, Math.round((value / total) * 100));
+---
+<figure class="console" aria-label={c.label}>
+  <div class="bar">
+    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="tag tag-neutral">{c.sample}</span>
+  </div>
+  <div class="body">
+    <p class="title">{c.title}</p>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{c.columns.client}</th>
+          <th scope="col">{c.columns.delivered}</th>
+          <th scope="col" class="first">{c.columns.firstContact}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {c.rows.map((row) => (
+          <tr class:list={{ live: row.live }}>
+            <th scope="row">
+              <span class="name">{row.name}</span>
+              {row.alert && <span class="tag tag-coral">{row.alert}</span>}
+            </th>
+            <td>
+              <span class="count num">
+                {row.live ? (
+                  <span class="swap"><span class="before">{row.delivered}</span><span class="after">{row.delivered + 1}</span></span>
+                ) : (
+                  row.delivered
+                )}
+                <span class="of"> {c.of} {row.guaranteed}</span>
+              </span>
+              <span class="meter" aria-hidden="true">
+                <span
+                  class:list={['fill', { done: row.delivered >= row.guaranteed, low: row.alert }]}
+                  style={`--from: ${percent(row.delivered, row.guaranteed)}%; --to: ${percent(row.delivered + (row.live ? 1 : 0), row.guaranteed)}%`}
+                ></span>
+              </span>
+            </td>
+            <td class="num first">{row.firstContact}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <div class="toast" role="presentation">
+    <Icon name="bell" />
+    <p><strong>{c.toast.title}</strong><span>{c.toast.body}</span></p>
+  </div>
+</figure>
+
+<style>
+  .console {
+    position: relative;
+    margin: 0 0 3.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--charcoal-2);
+    box-shadow: 0 40px 80px -40px oklch(0 0 0 / 0.7);
+  }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 0.875rem 1.25rem; border-bottom: 1px solid var(--line); }
+  .dots { display: flex; gap: 0.375rem; }
+  .dots i { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--charcoal-3); }
+  .body { padding: 1.25rem 1.25rem 1.5rem; }
+  .title { font-family: var(--font-display); font-size: 1.0625rem; margin-bottom: 1rem; }
+
+  table { width: 100%; border-collapse: collapse; font-size: var(--t-small); }
+  thead th { text-align: left; font-weight: 500; color: var(--cream-dim); font-size: var(--t-micro); padding: 0 0 0.625rem; }
+  tbody th, tbody td { text-align: left; font-weight: 400; padding: 0.875rem 0; border-top: 1px solid var(--line); vertical-align: middle; }
+  tbody th { padding-right: 1rem; }
+  .name { display: block; font-weight: 600; }
+  tbody th .tag { margin-top: 0.375rem; }
+  td.first, th.first { text-align: right; white-space: nowrap; }
+  td:not(.first) { width: 42%; padding-right: 1rem; }
+
+  .count { display: inline-flex; align-items: baseline; }
+  .of { color: var(--cream-dim); white-space: pre; }
+  .meter { display: block; height: 0.375rem; margin-top: 0.5rem; border-radius: 999px; background: var(--charcoal-3); overflow: hidden; }
+  .fill { display: block; height: 100%; width: var(--to); border-radius: inherit; background: var(--orange); }
+  .fill.done { background: var(--sage); }
+  .fill.low { background: var(--coral); }
+
+  .swap { display: inline-grid; }
+  .swap > span { grid-area: 1 / 1; text-align: right; }
+  .before { opacity: 0; }
+  .live .before { animation: count-out 0.35s 2.3s var(--ease-out) both; }
+  .live .after { animation: count-in 0.45s 2.3s var(--ease-out) both; }
+  .live .fill { animation: grow 0.8s 2.3s var(--ease-out) both; }
+
+  .toast {
+    position: absolute;
+    right: 1.5rem;
+    bottom: -3.25rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    max-width: 19rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--charcoal-3);
+    box-shadow: 0 24px 48px -20px oklch(0 0 0 / 0.75);
+    font-size: var(--t-small);
+    animation: toast-in 0.6s 1.6s var(--ease-out) both;
+  }
+  .toast :global(svg) { flex: none; width: 1.125rem; height: 1.125rem; color: var(--orange); margin-top: 0.15rem; }
+  .toast strong { display: block; font-weight: 600; }
+  .toast span { color: var(--cream-dim); }
+
+  @keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
+  @keyframes count-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-0.6em); } }
+  @keyframes count-in { from { opacity: 0; transform: translateY(0.6em); } }
+  @keyframes grow { from { width: var(--from); } }
+
+  @media (max-width: 720px) {
+    .console { margin-bottom: 0; }
+    .toast { position: relative; right: auto; bottom: auto; margin: 0 1.25rem 1.25rem; max-width: none; }
+    thead th.first, td.first { display: none; }
+    td:not(.first) { width: 48%; padding-right: 0; }
+  }
+</style>

@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../layout/Header.astro';
+import Footer from '../layout/Footer.astro';
+import JsonLd from '../JsonLd.astro';
+import Faq from '../Faq.astro';
+import FinalCta from '../FinalCta.astro';
+import Hero from './Hero.astro';
+import Journey from './Journey.astro';
+import FeatureList from './FeatureList.astro';
+import Capture from './Capture.astro';
+import OpenSource from './OpenSource.astro';
+import Fit from './Fit.astro';
+import Price from './Price.astro';
+import { copy, otherLang, type Lang } from '../../i18n';
+import { faqPage, graph, organization, softwareApplication, website } from '../../data/schema';
+
+type Props = { lang: Lang };
+const t = copy[Astro.props.lang];
+const alt = copy[otherLang(t.lang)];
+const schema = graph(organization(), website(t), softwareApplication(t), faqPage(t.faq.items));
+---
+<Base lang={t.lang} title={t.meta.title} description={t.meta.description} alternates={{ [t.lang]: t.home, [alt.lang]: alt.home }}>
+  <JsonLd slot="head" json={schema} />
+  <Header t={t} altHref={alt.home} />
+  <main id="contenido">
+    <Hero t={t} />
+    <Journey t={t} />
+    <FeatureList id={t.ids.agency} heading={t.agency.heading} intro={t.agency.intro} points={t.agency.points} />
+    <FeatureList id={t.ids.team} heading={t.team.heading} intro={t.team.intro} points={t.team.points} note={t.team.roles} flip />
+    <Capture t={t} />
+    <OpenSource t={t} />
+    <Fit t={t} />
+    <Price t={t} />
+    <Faq id={t.ids.faq} heading={t.faq.heading} items={t.faq.items} ask={t.faq.ask} />
+    <FinalCta t={t} />
+  </main>
+  <Footer t={t} />
+</Base>

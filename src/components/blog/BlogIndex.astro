@@ -1,0 +1,90 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Header from '../layout/Header.astro';
+import Footer from '../layout/Footer.astro';
+import JsonLd from '../JsonLd.astro';
+import Icon from '../Icon.astro';
+import { site } from '../../data/site';
+import { blogPrefix, formatDate, readingMinutes } from '../../data/blog';
+import { graph, organization } from '../../data/schema';
+import { copy, otherLang, type Lang } from '../../i18n';
+
+type Props = { lang: Lang };
+const { lang } = Astro.props;
+const t = copy[lang];
+const alt = copy[otherLang(lang)];
+const b = t.blogPage;
+const prefix = blogPrefix(lang);
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft && data.lang === lang)).sort(
+  (a, c) => c.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const schema = graph(organization(), {
+  '@type': 'Blog',
+  name: b.title,
+  url: new URL(prefix, site.url).href,
+  inLanguage: lang,
+  publisher: { '@id': `${site.url}/#organization` },
+  blogPost: posts.map((post) => ({
+    '@type': 'BlogPosting',
+    headline: post.data.title,
+    url: new URL(`${prefix}/${post.id}`, site.url).href,
+    datePublished: post.data.pubDate.toISOString(),
+  })),
+});
+---
+<Base lang={lang} title={b.title} description={b.description} alternates={{ es: '/blog', en: '/en/blog' }}>
+  <JsonLd slot="head" json={schema} />
+  <Header t={t} altHref={alt.blog} />
+  <main id="contenido" class="wrap blog">
+    <header class="head">
+      <h1>{b.heading}</h1>
+      <p class="lead">{b.lead}</p>
+    </header>
+
+    <ol class="ledger" role="list">
+      {posts.map((post, index) => (
+        <li class:list={{ first: index === 0 }}>
+          <a href={`${prefix}/${post.id}`}>
+            <time class="date fine" datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, t.locale)}</time>
+            <span class="body">
+              <span class="title">{post.data.title}</span>
+              <span class="desc">{post.data.description}</span>
+            </span>
+            <span class="mins fine">{readingMinutes(post.body)} {b.min} <Icon name="arrow" /></span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </main>
+  <Footer t={t} />
+</Base>
+
+<style>
+  .blog { padding-block: clamp(2.5rem, 6vw, 5rem) var(--section); display: flex; flex-direction: column; gap: clamp(2.5rem, 5vw, 3.5rem); }
+  .head { display: flex; flex-direction: column; gap: 1.25rem; max-width: 46rem; }
+  h1 { font-size: var(--t-h2); line-height: 1.05; }
+
+  .ledger { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .ledger li { border-bottom: 1px solid var(--line); }
+  .ledger a { display: grid; grid-template-columns: 11rem minmax(0, 1fr) auto; gap: 1.5rem; align-items: start; padding-block: 1.75rem; text-decoration: none; }
+  .date { padding-top: 0.2rem; }
+  .body { display: flex; flex-direction: column; gap: 0.625rem; }
+  .title { font-family: var(--font-display); font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
+  .desc { color: var(--cream-dim); font-size: var(--t-small); max-width: 62ch; }
+  .first a { padding-block: 2.5rem; }
+  .first .title { font-size: var(--t-h3); line-height: 1.15; max-width: 34ch; }
+  .first .desc { font-size: var(--t-body); }
+  .mins { display: inline-flex; align-items: center; gap: 0.5rem; padding-top: 0.2rem; white-space: nowrap; }
+  .mins :global(svg) { width: 1rem; height: 1rem; flex: none; transition: transform 0.25s var(--ease-out); }
+  .ledger a:hover .title { text-decoration: underline; text-decoration-color: var(--orange); }
+  .ledger a:hover .mins :global(svg) { transform: translateX(3px); }
+
+  @media (max-width: 760px) {
+    .ledger a { grid-template-columns: minmax(0, 1fr); gap: 0.625rem; }
+    .date { order: 2; padding: 0; }
+    .mins { order: 3; padding: 0; }
+  }
+</style>

@@ -1,0 +1,67 @@
+---
+import { site } from '../../data/site';
+import type { Copy } from '../../i18n';
+
+type Props = { t: Copy; altHref: string };
+const { t, altHref } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '');
+const isCurrent = (href: string) => !href.includes('#') && href.replace(/\/$/, '') === path;
+---
+<a class="skip" href="#contenido">{t.nav.skip}</a>
+<header class="wrap">
+  <a class="brand" href={t.home} aria-label={`${t.nav.home}, ${site.name}`}>
+    <img src="/img/logo-mark.webp" width="77" height="96" alt="" />
+    <span>{site.name}</span>
+  </a>
+  <nav aria-label={t.nav.label}>
+    {t.nav.links.map((link) => (
+      <a class="link" href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>{link.label}</a>
+    ))}
+    <a class="lang" href={altHref} hreflang={t.lang === 'en' ? 'es' : 'en'} lang={t.lang === 'en' ? 'es' : 'en'} aria-label={t.altLabel}>{t.altShort}</a>
+    <a class="link sign-in" href={site.signIn}>{t.nav.signIn}</a>
+    <a class="btn btn-primary cta" href={site.signUp}>{t.nav.signUp}</a>
+  </nav>
+</header>
+
+<style>
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding-block: 1.5rem;
+  }
+  .brand { display: inline-flex; align-items: center; gap: 0.75rem; text-decoration: none; font-family: var(--font-display); font-size: 1.375rem; letter-spacing: -0.02em; }
+  .brand img { width: 1.375rem; height: auto; }
+
+  nav { display: flex; align-items: center; gap: 1.75rem; font-size: var(--t-small); }
+  .link { color: var(--cream-dim); text-decoration: none; }
+  .link:hover { color: var(--cream); text-decoration: underline; }
+  .link[aria-current='page'] { color: var(--cream); }
+  .lang {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-family: var(--font-display);
+    text-decoration: none;
+    color: var(--cream-dim);
+  }
+  .lang:hover { border-color: var(--line-strong); color: var(--cream); }
+  .cta { min-height: 2.75rem; padding: 0 1.125rem; font-size: var(--t-small); white-space: nowrap; }
+
+  @media (max-width: 1080px) {
+    .link:not(.sign-in) { display: none; }
+  }
+  @media (max-width: 620px) {
+    nav { gap: 0.625rem; }
+    .cta { padding: 0 0.875rem; }
+    .sign-in { display: none; }
+    .brand { font-size: 1.125rem; }
+  }
+  @media (max-width: 420px) {
+    .brand span { display: none; }
+  }
+</style>

@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { copy } from '../i18n';
+
+const t = copy.es;
+const en = copy.en;
+---
+<Base lang="es" title={t.notFound.title} description={t.notFound.text} noindex>
+  <Header t={t} altHref={en.home} />
+  <main id="contenido" class="wrap missing">
+    <p class="code num" aria-hidden="true">404</p>
+    <h1 class="h2">{t.notFound.heading}</h1>
+    <p class="lead">{t.notFound.text}</p>
+    <div class="actions">
+      <a class="btn btn-primary" href={t.home}>{t.notFound.home} <Icon name="arrow" /></a>
+      <a class="btn btn-ghost" href={en.home} lang="en">{en.notFound.home}</a>
+    </div>
+  </main>
+  <Footer t={t} />
+</Base>
+
+<style>
+  .missing { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; padding-block: clamp(4rem, 10vw, 8rem); }
+  .code { font-size: clamp(4rem, 12vw, 8rem); line-height: 1; color: var(--orange); }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.875rem; }
+</style>

@@ -1,0 +1,39 @@
+---
+import Icon from '../Icon.astro';
+import type { Copy } from '../../i18n';
+
+type Props = { t: Copy };
+const f = Astro.props.t.fit;
+---
+<section class="section fit">
+  <div class="wrap">
+    <h2 class="h2">{f.heading}</h2>
+    <div class="cols">
+      <div>
+        <h3 class="h3">{f.yesTitle}</h3>
+        <ul role="list" class="checklist">
+          {f.yes.map((item) => <li><Icon name="check" class="yes" />{item}</li>)}
+        </ul>
+      </div>
+      <div>
+        <h3 class="h3">{f.noTitle}</h3>
+        <ul role="list" class="checklist">
+          {f.no.map((item) => <li><Icon name="x" class="no" />{item}</li>)}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .fit { border-top: 1px solid var(--line); }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 5vw, 4rem); margin-top: 3rem; }
+  .cols > div { display: flex; flex-direction: column; gap: 1.5rem; }
+  .cols > div + div { padding-left: clamp(2rem, 5vw, 4rem); border-left: 1px solid var(--line); }
+  .cols :global(.yes) { color: var(--sage); }
+  .cols :global(.no) { color: var(--coral); }
+  @media (max-width: 800px) {
+    .cols { grid-template-columns: minmax(0, 1fr); }
+    .cols > div + div { padding-left: 0; border-left: 0; padding-top: 2rem; border-top: 1px solid var(--line); }
+  }
+</style>

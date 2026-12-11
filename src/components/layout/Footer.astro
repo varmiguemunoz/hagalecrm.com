@@ -1,0 +1,69 @@
+---
+import Icon from '../Icon.astro';
+import { site } from '../../data/site';
+import type { Copy } from '../../i18n';
+import { seoPages } from '../../data/seo';
+
+type Props = { t: Copy };
+const { t } = Astro.props;
+const f = t.footer;
+const pages = seoPages[t.lang];
+const year = new Date().getFullYear();
+---
+<footer>
+  <div class="wrap grid">
+    <div class="about">
+      <a class="brand" href={t.home}>
+        <img src="/img/logo-mark.webp" width="77" height="96" alt="" />
+        <span>{site.name}</span>
+      </a>
+      <p class="muted">{f.tagline}</p>
+      <a class="btn btn-primary" href={site.signUp}>{t.nav.signUp} <Icon name="arrow" /></a>
+    </div>
+    <nav aria-label={f.product}>
+      <p class="col-title">{f.product}</p>
+      <ul role="list">
+        {t.nav.links.slice(0, 3).map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+        <li><a href={site.signIn}>{t.nav.signIn}</a></li>
+      </ul>
+    </nav>
+    <nav aria-label={f.resources}>
+      <p class="col-title">{f.resources}</p>
+      <ul role="list">
+        {pages.map((page) => <li><a href={page.path}>{page.navLabel}</a></li>)}
+        <li><a href={t.blog}>Blog</a></li>
+        <li><a href={site.repo}>{f.github}</a></li>
+      </ul>
+    </nav>
+    <nav aria-label={f.legal}>
+      <p class="col-title">{f.legal}</p>
+      <ul role="list">
+        <li><a href={t.privacy}>{f.privacy}</a></li>
+        <li><a href={t.terms}>{f.terms}</a></li>
+        <li><a href={`${site.repo}/blob/master/LICENSE`}>{f.license}</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap base fine">
+    <p>© {year} {site.legalName}</p>
+    <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>
+  </div>
+</footer>
+
+<style>
+  footer { border-top: 1px solid var(--line); background: var(--rail); padding-block: clamp(3.5rem, 7vw, 5rem) 2rem; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 2.5rem; }
+  .about { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; max-width: 24rem; }
+  .brand { display: inline-flex; align-items: center; gap: 0.75rem; text-decoration: none; font-family: var(--font-display); font-size: 1.375rem; }
+  .brand img { width: 1.375rem; height: auto; }
+  .col-title { font-family: var(--font-display); font-size: var(--t-micro); letter-spacing: 0.06em; text-transform: uppercase; color: var(--cream-dim); margin-bottom: 1rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; font-size: var(--t-small); }
+  ul a { color: var(--cream); text-decoration: none; }
+  ul a:hover { color: var(--orange); text-decoration: underline; }
+  .base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .base a { color: var(--cream-dim); overflow-wrap: anywhere; }
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .about { grid-column: 1 / -1; }
+  }
+</style>

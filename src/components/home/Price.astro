@@ -1,0 +1,36 @@
+---
+import Icon from '../Icon.astro';
+import { site } from '../../data/site';
+import type { Copy } from '../../i18n';
+
+type Props = { t: Copy };
+const { t } = Astro.props;
+const p = t.price;
+---
+<section id={t.ids.price} class="section price">
+  <div class="wrap layout">
+    <div class="section-head">
+      <h2 class="h2">{p.heading}</h2>
+      <p class="lead">{p.text}</p>
+    </div>
+    <div class="card">
+      <p class="amount"><span class="num">${p.amount}</span> <span class="fine">{p.currency} · {p.period}</span></p>
+      <ul role="list" class="checklist">
+        {p.items.map((item) => <li><Icon name="check" class="ok" />{item}</li>)}
+      </ul>
+      <a class="btn btn-primary" href={site.signUp}>{t.nav.signUp} <Icon name="arrow" /></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .price { border-top: 1px solid var(--line); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(2.5rem, 6vw, 5rem); align-items: center; }
+  .card { display: flex; flex-direction: column; gap: 1.75rem; padding: clamp(1.75rem, 4vw, 2.5rem); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--charcoal-2); }
+  .amount { display: flex; align-items: baseline; gap: 0.75rem; }
+  .amount .num { font-size: clamp(3.5rem, 7vw, 5rem); line-height: 1; }
+  .checklist :global(.ok) { color: var(--sage); }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

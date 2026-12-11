@@ -1,0 +1,18 @@
+---
+import { site } from '../data/site';
+
+const id = site.gaId;
+// Only production builds send data, so local development never pollutes the reports
+const enabled = import.meta.env.PROD && Boolean(id);
+---
+{enabled && (
+  <>
+    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${id}`}></script>
+    <script is:inline define:vars={{ id }}>
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function gtag() { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', id);
+    </script>
+  </>
+)}

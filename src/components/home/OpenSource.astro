@@ -1,0 +1,48 @@
+---
+import Icon from '../Icon.astro';
+import { site } from '../../data/site';
+import type { Copy } from '../../i18n';
+
+type Props = { t: Copy };
+const { t } = Astro.props;
+const o = t.openSource;
+const commands = ['git clone https://github.com/varmiguemunoz/hagalecrm.git', 'cd hagalecrm', 'cp apps/web/.env.example apps/web/.env', 'pnpm stack:up'];
+---
+<section id={t.ids.openSource} class="section open">
+  <div class="wrap layout">
+    <div class="stack gap">
+      <div class="section-head">
+        <h2 class="h2">{o.heading}</h2>
+        <p class="lead">{o.intro}</p>
+      </div>
+      <ul role="list" class="checklist">
+        {o.points.map((point) => <li><Icon name="check" class="ok" />{point}</li>)}
+      </ul>
+      <a class="btn btn-ghost" href={site.repo}><Icon name="github" /> {o.cta}</a>
+    </div>
+    <figure class="terminal">
+      <figcaption><Icon name="terminal" /> {o.terminal}</figcaption>
+      <pre><code>{commands.map((line) => <span class="line"><span class="prompt" aria-hidden="true">$ </span>{line}</span>)}</code></pre>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .open { border-top: 1px solid var(--line); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 5rem); align-items: center; }
+  .gap { gap: 2rem; align-items: flex-start; }
+  .checklist :global(.ok) { color: var(--sage); }
+  .btn-ghost :global(svg) { width: 1.25rem; height: 1.25rem; }
+  .btn-ghost:hover :global(svg) { transform: none; }
+
+  .terminal { margin: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--rail); overflow: hidden; }
+  figcaption { display: flex; align-items: center; gap: 0.625rem; padding: 0.875rem 1.25rem; border-bottom: 1px solid var(--line); font-size: var(--t-small); color: var(--cream-dim); }
+  figcaption :global(svg) { width: 1.125rem; height: 1.125rem; }
+  pre { margin: 0; padding: 1.25rem; overflow-x: auto; font-size: 0.8125rem; line-height: 2; }
+  .line { display: block; white-space: pre; }
+  .prompt { color: var(--orange); }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

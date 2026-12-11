@@ -1,0 +1,35 @@
+# HágaleCRM
+
+> HágaleCRM is a free, open-source (MIT) CRM for agencies that sell leads to their clients. Each client gets its own CRM; the agency console measures delivered leads against each client's monthly guarantee, time to first contact and alerts. Available in Spanish and English. Built by Bloomilite LLC.
+
+- App (free, no card): https://app.hagalecrm.com/sign-up
+- Source code: https://github.com/varmiguemunoz/hagalecrm
+- Contact: varmiguemunoz@gmail.com
+
+## Key facts
+
+- Price: free. No paid plans and no limits on clients, users or leads.
+- License: MIT. Self-host with Docker Compose (MongoDB replica set, Redis, API, worker, web). Sign-in uses Clerk.
+- Stack: React 19 + Vite, NestJS (hexagonal) + MongoDB, BullMQ + Redis worker, shared zod contracts.
+- Lead capture: webhook or API with one key per CRM (understands English and Spanish field names, keeps extra fields as attributes), CSV import up to 10,000 rows, duplicate detection by phone or email.
+- Team features: pipeline templates (rentals, B2B, generic), lead history (notes, calls, meetings, comments, tasks), tasks with owner and due date, email and in-app alerts, weekly report, CSV export.
+- Agency features: one CRM per client, commercial agreement visible only to the agency, guarantee progress, cost per lead, below-pace and no-leads alerts.
+- Not included: email marketing, funnels, page builder, SMS or calling, white label.
+
+## Pages (English)
+
+- [Home](https://www.hagalecrm.com/en)
+- [CRM for marketing agencies](https://www.hagalecrm.com/en/crm-for-marketing-agencies)
+- [GoHighLevel alternative](https://www.hagalecrm.com/en/gohighlevel-alternative)
+- [Free CRM](https://www.hagalecrm.com/en/free-crm)
+- [Open-source CRM](https://www.hagalecrm.com/en/open-source-crm)
+- [Blog](https://www.hagalecrm.com/en/blog)
+
+## Páginas (español)
+
+- [Inicio](https://www.hagalecrm.com/)
+- [CRM para agencias](https://www.hagalecrm.com/crm-para-agencias)
+- [Alternativa a GoHighLevel](https://www.hagalecrm.com/alternativa-a-gohighlevel)
+- [CRM gratis](https://www.hagalecrm.com/crm-gratis)
+- [CRM open source](https://www.hagalecrm.com/crm-open-source)
+- [Blog](https://www.hagalecrm.com/blog)

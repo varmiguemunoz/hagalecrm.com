@@ -1,0 +1,123 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Header from './layout/Header.astro';
+import Footer from './layout/Footer.astro';
+import JsonLd from './JsonLd.astro';
+import Faq from './Faq.astro';
+import FinalCta from './FinalCta.astro';
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { copy, otherLang, type Lang } from '../i18n';
+import type { SeoPage } from '../data/seo';
+import { breadcrumbs, faqPage, graph, organization, softwareApplication } from '../data/schema';
+
+type Props = { lang: Lang; page: SeoPage };
+const { lang, page } = Astro.props;
+const t = copy[lang];
+const alt = copy[otherLang(lang)];
+const related = (await Promise.all(page.related.map((slug) => getEntry('blog', slug)))).filter((post) => post && !post.data.draft);
+const crumbs = [{ name: t.nav.home, path: t.home }, { name: page.navLabel, path: page.path }];
+const schema = graph(organization(), softwareApplication(t), breadcrumbs(crumbs), faqPage(page.faq));
+---
+<Base lang={lang} title={page.title} description={page.description} alternates={{ [lang]: page.path, [alt.lang]: page.altPath }}>
+  <JsonLd slot="head" json={schema} />
+  <Header t={t} altHref={page.altPath} />
+  <main id="contenido">
+    <article>
+      <header class="wrap intro">
+        <nav aria-label={t.seo.crumbs} class="crumbs fine">
+          <a href={t.home}>{t.nav.home}</a> <span aria-hidden="true">/</span> <span aria-current="page">{page.navLabel}</span>
+        </nav>
+        <h1>{page.h1}</h1>
+        <p class="lead">{page.intro}</p>
+        <div class="actions">
+          <a class="btn btn-primary" href={site.signUp}>{t.nav.signUp} <Icon name="arrow" /></a>
+          <a class="btn btn-ghost" href={site.repo}><Icon name="github" /> GitHub</a>
+        </div>
+      </header>
+
+      <div class="wrap body">
+        {page.sections.map((section) => (
+          <section>
+            <h2 class="h3">{section.heading}</h2>
+            <div class="text">
+              {section.body.map((paragraph) => <p>{paragraph}</p>)}
+              {section.list && (
+                <ul role="list" class="checklist">
+                  {section.list.map((item) => <li><Icon name="check" class="ok" />{item}</li>)}
+                </ul>
+              )}
+            </div>
+          </section>
+        ))}
+
+        {page.comparison && (
+          <section class="compare">
+            <div class="scroll" tabindex="0" role="region" aria-label={page.comparison.caption}>
+              <table>
+                <caption class="h3">{page.comparison.caption}</caption>
+                <thead>
+                  <tr>{page.comparison.columns.map((column) => <th scope="col">{column}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {page.comparison.rows.map(([label, ours, theirs]) => (
+                    <tr><th scope="row">{label}</th><td>{ours}</td><td>{theirs}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p class="fine">{page.comparison.note} <a href={page.comparison.sourceUrl} rel="nofollow noopener">gohighlevel.com/pricing</a></p>
+          </section>
+        )}
+
+        {related.length > 0 && (
+          <section>
+            <h2 class="h3">{t.seo.related}</h2>
+            <ul role="list" class="related">
+              {related.map((post) => (
+                <li><a href={`${t.blog}/${post!.id}`}>{post!.data.title}</a><span class="fine">{post!.data.description}</span></li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </article>
+    <Faq heading={t.seo.faq} items={page.faq} />
+    <FinalCta t={t} />
+  </main>
+  <Footer t={t} />
+</Base>
+
+<style>
+  .intro { display: flex; flex-direction: column; gap: 1.5rem; max-width: 56rem; padding-block: clamp(2.5rem, 6vw, 5rem); }
+  .crumbs a { color: var(--cream-dim); }
+  h1 { font-size: clamp(2.375rem, 4.6vw, 3.75rem); line-height: 1.05; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.875rem; }
+  .btn-ghost :global(svg) { width: 1.25rem; height: 1.25rem; }
+  .btn-ghost:hover :global(svg) { transform: none; }
+
+  .body { display: flex; flex-direction: column; padding-bottom: var(--section); }
+  section { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(1.25rem, 5vw, 4rem); padding-block: 2.75rem; border-top: 1px solid var(--line); }
+  .text { display: flex; flex-direction: column; gap: 1.25rem; color: var(--cream-dim); max-width: 64ch; }
+  .text :global(.ok) { color: var(--sage); }
+  .checklist { color: var(--cream); }
+
+  .compare { grid-template-columns: minmax(0, 1fr); }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; min-width: 36rem; border-collapse: collapse; font-size: var(--t-small); }
+  caption { text-align: left; margin-bottom: 1.5rem; }
+  th, td { text-align: left; padding: 0.875rem 1rem 0.875rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  thead th { color: var(--cream-dim); font-weight: 500; font-size: var(--t-micro); }
+  thead th:nth-child(2) { color: var(--orange); }
+  tbody th { font-weight: 600; width: 34%; }
+
+  .related { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.25rem; }
+  .related li { display: flex; flex-direction: column; gap: 0.25rem; }
+  .related a { font-weight: 600; }
+  .related a:hover { color: var(--orange); }
+
+  @media (max-width: 860px) {
+    section { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

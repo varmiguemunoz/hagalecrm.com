@@ -1,0 +1,92 @@
+---
+import Icon from '../Icon.astro';
+import type { Copy } from '../../i18n';
+
+type Props = { t: Copy };
+const { t } = Astro.props;
+const c = t.capture;
+const icons = ['webhook', 'code', 'table'] as const;
+const isEs = t.lang === 'es';
+const payload = isEs
+  ? { nombre: 'Ana Torres', telefono: '+1 602 555 0134', correo: 'ana@ejemplo.com', ciudad: 'Phoenix', utm_source: 'facebook', utm_campaign: 'rentas-diciembre', habitaciones: '2' }
+  : { name: 'Ana Torres', phone: '+1 602 555 0134', email: 'ana@example.com', city: 'Phoenix', utm_source: 'facebook', utm_campaign: 'december-rentals', bedrooms: '2' };
+const lead = isEs
+  ? { stage: 'Nuevo', fields: [['Fuente', 'facebook'], ['Campaña', 'rentas-diciembre'], ['Ciudad', 'Phoenix'], ['habitaciones', '2']] }
+  : { stage: 'New', fields: [['Source', 'facebook'], ['Campaign', 'december-rentals'], ['City', 'Phoenix'], ['bedrooms', '2']] };
+const keyName = isEs ? 'llave-del-crm' : 'crm-key';
+---
+<section id={t.ids.capture} class="section capture">
+  <div class="wrap layout">
+    <div class="stack gap">
+      <div class="section-head">
+        <h2 class="h2">{c.heading}</h2>
+        <p class="lead">{c.intro}</p>
+      </div>
+      <ul role="list" class="sources">
+        {c.sources.map((source, index) => (
+          <li>
+            <Icon name={icons[index]} />
+            <div>
+              <h3>{source.title}</h3>
+              <p class="muted">{source.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="fine">{c.duplicate}</p>
+    </div>
+
+    <div class="demo">
+      <div class="panel">
+        <p class="panel-title">{c.payloadLabel}</p>
+        <pre><code><span class="method">POST</span> /intake/{`<${keyName}>`}
+{JSON.stringify(payload, null, 2)}</code></pre>
+      </div>
+      <div class="panel lead-card">
+        <p class="panel-title">{c.resultLabel}</p>
+        <div class="lead-head">
+          <span class="avatar" aria-hidden="true">AT</span>
+          <div>
+            <p class="lead-name">Ana Torres</p>
+            <p class="fine">+1 602 555 0134</p>
+          </div>
+          <span class="tag tag-orange">{lead.stage}</span>
+        </div>
+        <dl>
+          {lead.fields.map(([label, value]) => (
+            <div><dt>{label}</dt><dd>{value}</dd></div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .capture { border-top: 1px solid var(--line); background: var(--rail); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 5rem); align-items: start; }
+  .gap { gap: 2.5rem; }
+
+  .sources { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.5rem; }
+  .sources li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 1rem; }
+  .sources :global(svg) { width: 1.375rem; height: 1.375rem; color: var(--orange); margin-top: 0.2rem; }
+  .sources h3 { font-family: var(--font); font-weight: 600; font-size: 1.0625rem; letter-spacing: 0; margin-bottom: 0.25rem; }
+
+  .demo { display: flex; flex-direction: column; gap: 1.25rem; }
+  .panel { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--charcoal-2); padding: 1.25rem; }
+  .panel-title { font-size: var(--t-micro); color: var(--cream-dim); margin-bottom: 0.875rem; }
+  pre { margin: 0; overflow-x: auto; font-size: 0.8125rem; line-height: 1.7; color: var(--cream); }
+  .method { color: var(--orange); }
+
+  .lead-head { display: flex; align-items: center; gap: 0.875rem; }
+  .lead-head .tag { margin-left: auto; }
+  .avatar { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--sky-soft); color: var(--sky); font-family: var(--font-display); font-size: var(--t-small); }
+  .lead-name { font-weight: 600; }
+  dl { margin: 1.25rem 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+  dt { font-size: var(--t-micro); color: var(--cream-dim); }
+  dd { margin: 0.125rem 0 0; font-size: var(--t-small); overflow-wrap: anywhere; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

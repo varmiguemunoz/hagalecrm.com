@@ -1,0 +1,30 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import type { Copy } from '../i18n';
+
+type Props = { t: Copy };
+const { t } = Astro.props;
+---
+<section class="final">
+  <div class="wrap inner">
+    <img src="/img/logo-mark.webp" width="77" height="96" alt="" loading="lazy" />
+    <h2 class="h2">{t.final.heading}</h2>
+    <p class="lead">{t.final.text}</p>
+    <div class="actions">
+      <a class="btn btn-primary" href={site.signUp}>{t.nav.signUp} <Icon name="arrow" /></a>
+      <a class="btn btn-ghost" href={site.repo}><Icon name="github" /> GitHub</a>
+    </div>
+    <p class="fine">{t.hero.fine}</p>
+  </div>
+</section>
+
+<style>
+  .final { border-top: 1px solid var(--line); padding-block: clamp(5rem, 10vw, 8rem); }
+  .inner { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; text-align: center; }
+  img { width: 3rem; height: auto; margin-bottom: 0.5rem; }
+  .lead { margin-inline: auto; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.875rem; margin-top: 0.5rem; }
+  .btn-ghost :global(svg) { width: 1.25rem; height: 1.25rem; }
+  .btn-ghost:hover :global(svg) { transform: none; }
+</style>

@@ -1,0 +1,36 @@
+---
+type Point = { title: string; text: string };
+type Props = { id: string; heading: string; intro: string; points: Point[]; note?: string; flip?: boolean };
+const { id, heading, intro, points, note, flip = false } = Astro.props;
+---
+<section id={id} class="section features">
+  <div class:list={['wrap', 'layout', { flip }]}>
+    <div class="section-head">
+      <h2 class="h2">{heading}</h2>
+      <p class="lead">{intro}</p>
+      {note && <p class="fine">{note}</p>}
+    </div>
+    <dl>
+      {points.map((point) => (
+        <div class="row">
+          <dt class="h3">{point.title}</dt>
+          <dd class="muted">{point.text}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .features { border-top: 1px solid var(--line); }
+  .layout { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
+  .flip .section-head { order: 2; }
+  dl { margin: 0; }
+  .row { display: flex; flex-direction: column; gap: 0.625rem; padding-block: 1.75rem; border-top: 1px solid var(--line); }
+  .row:first-child { padding-top: 0; border-top: 0; }
+  dd { margin: 0; max-width: 58ch; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .flip .section-head { order: 0; }
+  }
+</style>

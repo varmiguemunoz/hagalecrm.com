@@ -1,0 +1,168 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Header from '../layout/Header.astro';
+import Footer from '../layout/Footer.astro';
+import JsonLd from '../JsonLd.astro';
+import Icon from '../Icon.astro';
+import { site } from '../../data/site';
+import { seoPages } from '../../data/seo';
+import { blogPrefix, formatDate, readingMinutes } from '../../data/blog';
+import { blogPosting, breadcrumbs, graph, organization } from '../../data/schema';
+import { copy, otherLang, type Lang } from '../../i18n';
+
+type Props = { post: CollectionEntry<'blog'> };
+const { post } = Astro.props;
+const lang = post.data.lang as Lang;
+const t = copy[lang];
+const alt = copy[otherLang(lang)];
+const b = t.blogPage;
+const prefix = blogPrefix(lang);
+const path = `${prefix}/${post.id}`;
+const { Content } = await render(post);
+const { title, description, pubDate, updatedDate, pillar, translationKey, sources } = post.data;
+const pillarPage = seoPages[lang].find((page) => page.key === pillar)!;
+
+const all = await getCollection('blog', ({ data }) => !data.draft);
+const twin = translationKey ? all.find((entry) => entry.data.translationKey === translationKey && entry.data.lang !== lang) : undefined;
+const twinPath = twin ? `${blogPrefix(alt.lang)}/${twin.id}` : alt.blog;
+const alternates: Partial<Record<Lang, string>> = twin ? { [lang]: path, [alt.lang]: twinPath } : { [lang]: path };
+
+const related = all
+  .filter((entry) => entry.id !== post.id && entry.data.lang === lang)
+  .sort((a, c) => Number(c.data.pillar === pillar) - Number(a.data.pillar === pillar) || c.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 2);
+
+const schema = graph(
+  organization(),
+  blogPosting({ title, description, path, lang, published: pubDate, updated: updatedDate }),
+  breadcrumbs([
+    { name: t.nav.home, path: t.home },
+    { name: 'Blog', path: prefix },
+    { name: title, path },
+  ]),
+);
+---
+<Base lang={lang} title={title.length > 52 ? title : `${title} · ${site.name}`} description={description} ogType="article" alternates={alternates}>
+  <JsonLd slot="head" json={schema} />
+  <meta slot="head" property="article:published_time" content={pubDate.toISOString()} />
+  <Header t={t} altHref={twinPath} />
+  <main id="contenido" class="wrap article">
+    <nav class="crumbs fine" aria-label={b.crumbs}>
+      <a href={prefix}>Blog</a>
+      <span aria-hidden="true">/</span>
+      <a href={pillarPage.path}>{pillarPage.navLabel}</a>
+    </nav>
+
+    <header class="head">
+      <h1>{title}</h1>
+      <p class="meta fine">
+        <time datetime={pubDate.toISOString()}>{formatDate(pubDate, t.locale)}</time>
+        <span>{readingMinutes(post.body)} {b.minRead}</span>
+        <span>{b.by}</span>
+      </p>
+      <p class="lead">{description}</p>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {sources.length > 0 && (
+      <section class="sources" aria-labelledby="fuentes">
+        <h2 id="fuentes" class="fine">{lang === 'en' ? 'Sources' : 'Fuentes'}</h2>
+        <ul role="list">
+          {sources.map((source) => <li><a href={source.url} rel="noopener">{source.title}</a></li>)}
+        </ul>
+      </section>
+    )}
+
+    <aside class="cta" aria-label={b.ctaTitle}>
+      <img src="/img/logo-mark.webp" width="77" height="96" alt="" loading="lazy" />
+      <h2 class="h3">{b.ctaTitle}</h2>
+      <p class="muted">{b.ctaText}</p>
+      <div class="actions">
+        <a class="btn btn-primary" href={site.signUp}>{t.nav.signUp} <Icon name="arrow" /></a>
+        <a class="btn btn-ghost" href={pillarPage.path}>{pillarPage.navLabel}</a>
+      </div>
+    </aside>
+
+    {related.length > 0 && (
+      <section class="more" aria-labelledby="mas">
+        <h2 id="mas" class="h3">{b.more}</h2>
+        <ul role="list">
+          {related.map((entry) => (
+            <li>
+              <a href={`${prefix}/${entry.id}`}>
+                <span class="title">{entry.data.title}</span>
+                <span class="fine">{readingMinutes(entry.body)} {b.min}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </main>
+  <Footer t={t} />
+</Base>
+
+<style>
+  .article { --measure: 44rem; display: flex; flex-direction: column; align-items: center; gap: clamp(2.5rem, 5vw, 3.5rem); padding-block: clamp(2rem, 5vw, 4rem) var(--section); }
+  .article > * { width: 100%; max-width: var(--measure); }
+
+  .crumbs { display: flex; gap: 0.625rem; }
+  .crumbs a { color: var(--cream-dim); }
+  .crumbs a:hover { color: var(--cream); }
+
+  .head { display: flex; flex-direction: column; gap: 1.25rem; padding-bottom: clamp(2rem, 4vw, 2.5rem); border-bottom: 1px solid var(--line); }
+  h1 { font-size: clamp(2rem, 4.2vw, 3.25rem); line-height: 1.08; letter-spacing: -0.03em; }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.375rem 1.25rem; }
+  .meta > * { white-space: nowrap; }
+  .head .lead { max-width: none; }
+
+  .prose { font-size: 1.125rem; line-height: 1.75; }
+  .prose :global(> * + *) { margin-top: 1.25em; }
+  .prose :global(h2) { margin-top: 2.6em; font-size: var(--t-h3); line-height: 1.15; }
+  .prose :global(h3) { margin-top: 2em; font-size: 1.25rem; line-height: 1.25; }
+  .prose :global(h2 + *), .prose :global(h3 + *) { margin-top: 0.875em; }
+  .prose :global(p), .prose :global(li) { color: var(--cream-dim); }
+  .prose :global(strong) { font-weight: 600; color: var(--cream); }
+  .prose :global(a) { color: var(--orange); }
+  .prose :global(a:hover) { color: var(--cream); }
+  .prose :global(code) { padding: 0.1em 0.35em; border-radius: 4px; background: var(--charcoal-2); color: var(--cream); }
+  .prose :global(pre) { padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--rail) !important; overflow-x: auto; font-size: 0.875rem; line-height: 1.7; }
+  .prose :global(pre code) { padding: 0; background: none; }
+  .prose :global(ul), .prose :global(ol) { padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 0.625em; }
+  .prose :global(ul li) { position: relative; padding-left: 1.5rem; }
+  .prose :global(ul li::before) { content: ''; position: absolute; left: 0.125rem; top: 0.68em; width: 0.5rem; height: 0.5rem; background: var(--orange); }
+  .prose :global(ol) { counter-reset: step; }
+  .prose :global(ol li) { position: relative; padding-left: 2.25rem; counter-increment: step; }
+  .prose :global(ol li::before) { content: counter(step, decimal-leading-zero); position: absolute; left: 0; color: var(--orange); font-family: var(--font-display); font-size: 0.9em; }
+  .prose :global(blockquote) { margin-inline: 0; padding: 1.25rem 1.5rem; border-radius: var(--radius); background: var(--charcoal-2); }
+  .prose :global(blockquote p) { color: var(--cream); }
+  .prose :global(table) { width: 100%; border-collapse: collapse; font-size: var(--t-small); line-height: 1.5; }
+  .prose :global(th), .prose :global(td) { padding: 0.75rem 1rem 0.75rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .prose :global(th) { color: var(--cream); font-weight: 600; border-bottom-color: var(--line-strong); }
+  .prose :global(td) { color: var(--cream-dim); }
+
+  .sources { display: flex; flex-direction: column; gap: 0.75rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .sources ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; font-size: var(--t-small); }
+  .sources a { color: var(--cream-dim); overflow-wrap: anywhere; }
+  .sources a:hover { color: var(--cream); }
+
+  .cta { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; padding: clamp(1.75rem, 4vw, 2.5rem); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--charcoal-2); }
+  .cta img { width: 2rem; height: auto; }
+  .cta .muted { max-width: 52ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+
+  .more { display: flex; flex-direction: column; gap: 1.25rem; }
+  .more ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .more a { height: 100%; display: flex; flex-direction: column; gap: 0.625rem; padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius-lg); text-decoration: none; }
+  .more a:hover { border-color: var(--line-strong); background: var(--charcoal-2); }
+  .more .title { font-family: var(--font-display); font-size: 1.125rem; line-height: 1.3; text-wrap: balance; }
+
+  @media (max-width: 640px) {
+    .more ul { grid-template-columns: minmax(0, 1fr); }
+    .actions .btn { width: 100%; }
+  }
+</style>

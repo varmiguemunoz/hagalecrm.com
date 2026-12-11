@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from './layout/Header.astro';
+import Footer from './layout/Footer.astro';
+import { legal } from '../data/legal';
+import { copy, otherLang, type Lang } from '../i18n';
+
+type Props = { lang: Lang; doc: 'privacy' | 'terms' };
+const { lang, doc } = Astro.props;
+const t = copy[lang];
+const page = legal[lang][doc];
+const alt = otherLang(lang);
+---
+<Base lang={lang} title={page.title} description={page.description} alternates={{ [lang]: page.path, [alt]: page.altPath }}>
+  <Header t={t} altHref={page.altPath} />
+  <main id="contenido" class="wrap legal">
+    <header>
+      <h1>{page.heading}</h1>
+      <p class="fine">{lang === 'en' ? 'Last updated' : 'Última actualización'}: {page.updated}</p>
+    </header>
+    {page.sections.map((section) => (
+      <section>
+        <h2 class="h3">{section.heading}</h2>
+        {section.body.map((paragraph) => <p class="muted">{paragraph}</p>)}
+      </section>
+    ))}
+  </main>
+  <Footer t={t} />
+</Base>
+
+<style>
+  .legal { max-width: 44rem; display: flex; flex-direction: column; gap: 2.5rem; padding-block: clamp(2.5rem, 6vw, 5rem) var(--section); }
+  header { display: flex; flex-direction: column; gap: 1rem; padding-bottom: 2rem; border-bottom: 1px solid var(--line); }
+  h1 { font-size: var(--t-h2); line-height: 1.05; }
+  section { display: flex; flex-direction: column; gap: 0.875rem; }
+</style>
